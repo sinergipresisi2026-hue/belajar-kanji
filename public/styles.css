@@ -1,0 +1,110 @@
+/* Buku kotak kanji: nila (sampul), garis kotak biru muda, merah koreksi guru */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1528);--ink:light-dark(#141b33,#eef1fb);--dim:light-dark(#525c7a,#a9b3d1);--nila:light-dark(#24408e,#1c2f6b);--soft:light-dark(#e6f1f8,#1a2340);--line:light-dark(#a9cfe2,#35507a);--red:light-dark(#cc3311,#ff7f5e);--paper:light-dark(#fff,#151d36);--guide:light-dark(#cdd6e6,#3a4666)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Albert Sans",system-ui,sans-serif;overflow-x:clip}
+.ja{font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP","Noto Sans CJK JP",Meiryo,sans-serif}
+.in{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+h1,h2,h3,p{margin:0}
+button,select,input{font:inherit;color:inherit}
+button,select{min-height:44px;padding:0 16px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+button.main{background:var(--nila);border-color:var(--nila);color:#fff;font-weight:600}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+[hidden]{display:none!important}
+.k path{fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{background:var(--nila);color:#fff}
+header .in{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;padding-block:14px}
+h1{font-size:24px;font-weight:800;line-height:1.1;margin-right:auto}
+header a{color:#fff;font-weight:600;padding:10px 0}
+#stat{color:#dbe5ff}
+#themeBtn,#authBtn{min-height:36px;padding:0 12px;border:1.5px solid rgba(255,255,255,.35);border-radius:999px;background:rgba(255,255,255,.12);color:#fff;font-size:14px;font-weight:600}
+#themeBtn:hover,#authBtn:hover{background:rgba(255,255,255,.22)}
+#authModal{max-width:420px;width:calc(100% - 32px);padding:24px;border:1.5px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink)}
+#authModal::backdrop{background:rgba(8,12,26,.65)}
+#authModal h2{font-size:22px;font-weight:800;margin-bottom:6px}
+#authModal .auth-sub{color:var(--dim);font-size:14px;margin-bottom:16px}
+#authModal form{display:grid;gap:12px}
+#authModal label{display:grid;gap:4px;font-size:14px;font-weight:600}
+#authModal input{height:44px;padding:0 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+#authMsg{font-size:14px;min-height:20px;color:var(--dim)}
+#authMsg.bad{color:var(--red)}
+.auth-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.auth-actions .main{flex:1 1 120px}
+.auth-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}
+.auth-close{min-height:36px;padding:0 12px;border-radius:8px}
+@media(max-width:680px){header .in{gap:0 18px;font-size:15px;padding-block:12px 4px}h1{flex:1 1 100%}#stat{margin-right:auto}}
+
+#meja{background:var(--soft);padding-block:clamp(16px,2.5vw,32px)}
+#kerja{display:grid;grid-template-columns:minmax(0,500px) minmax(0,1fr);gap:clamp(20px,3.5vw,48px);align-items:start}
+#tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px}
+#tabs button{padding:0 4px}
+#tabs [aria-pressed=true]{background:var(--nila);border-color:var(--nila);color:#fff;font-weight:600}
+#papan{display:block;width:100%;aspect-ratio:1;background:var(--paper);border:2px solid var(--nila);border-radius:6px;user-select:none;-webkit-user-select:none}
+#papan.tulis{touch-action:none;cursor:crosshair}
+#papan path,#papan line{fill:none;stroke-linecap:round;stroke-linejoin:round}
+#papan .g{stroke:var(--line);stroke-width:.5;stroke-dasharray:2 2}
+#papan .p{stroke:var(--guide);stroke-width:4.5}
+#papan .t{stroke:var(--ink);stroke-width:4.5}
+#papan .r{stroke:var(--red);stroke-width:4.5}
+#papan .u{stroke:var(--ink);stroke-width:3.6}
+#papan .x{stroke:var(--red);stroke-width:3;opacity:.55}
+#papan circle{fill:var(--red)}
+#papan text{font:700 6px "Albert Sans",sans-serif;fill:var(--red);text-anchor:middle;paint-order:stroke;stroke:var(--paper);stroke-width:1.6px}
+#pesan{min-height:48px;padding-top:10px;font-weight:600}
+#pesan.bad{color:var(--red)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+#kartu h2{font-size:clamp(30px,4vw,44px);font-weight:800;line-height:1.05;text-wrap:balance}
+.atas{display:flex;gap:16px;align-items:flex-start;justify-content:space-between}
+.atas .bar{margin:0;flex:none}.atas .bar button{width:44px;padding:0;font-size:22px}
+.ket{color:var(--dim);margin-bottom:6px}
+.baca{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;margin:18px 0 22px}
+.baca dt{color:var(--dim)}.baca dd{margin:0;font-size:18px}
+.rm{color:var(--dim);font-size:15px}
+.norm .rm{display:none}
+h3{font-size:19px;font-weight:800}
+#kata{list-style:none;margin:8px 0 0;padding:0}
+#kata li{display:grid;grid-template-columns:minmax(0,11fr) minmax(0,12fr) auto;gap:2px 14px;align-items:center;padding:10px 0;border-top:1px solid var(--line);min-height:64px}
+#kata b{display:block;font-size:26px;font-weight:500;line-height:1.25}
+#kata b i{font-style:normal;color:var(--red)}
+#kata button{width:44px;padding:0}
+#kata svg{width:20px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#urut{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#urut button{width:58px;height:58px;min-height:0;padding:3px;border-radius:4px}
+#urut svg{width:100%;display:block}#urut .r{stroke:var(--red)}
+#urut [aria-current=true]{border-color:var(--red)}
+#maju{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:10px 0 18px}
+#maju div{height:100%;background:var(--red)}
+.opt{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+.opt input{width:20px;height:20px;accent-color:var(--nila)}
+#hasil h2{font-size:clamp(32px,5vw,48px);font-weight:800;line-height:1.05;margin-bottom:8px}
+@media(max-width:680px){#kerja{grid-template-columns:minmax(0,1fr)}}
+
+#sesi{background:var(--nila);color:#fff}
+#sesi .in{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;padding-block:24px}
+#sesi div div{flex:1 1 300px}#sesi h2{font-size:26px;font-weight:800;line-height:1.1;margin-bottom:4px}
+#sesi label{display:grid;gap:4px}
+#sesi select{color:var(--ink)}
+#sesi button{background:#fff;color:#24408e;border-color:#fff;font-weight:600}
+
+#daftar{padding-block:28px 48px}
+#saring{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;margin-bottom:8px}
+#saring h2{font-size:30px;font-weight:800;line-height:1.05;flex:1 1 100%}
+#saring label{display:grid;gap:4px;flex:0 1 auto}#saring label:first-of-type{flex:1 1 240px}
+#cari{height:44px;width:100%;padding:0 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper)}
+.tema{content-visibility:auto;contain-intrinsic-size:auto 300px}
+.tema h3{padding:22px 0 10px}.tema h3 span{color:var(--dim);font-weight:400}
+.petak{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.petak a{display:block;padding:8px 6px;border:1.5px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);text-decoration:none;text-align:center;font-size:14px;line-height:1.2}
+.petak a:hover{border-color:var(--nila)}
+.petak a[aria-current=true]{outline:3px solid var(--red);outline-offset:-2px}
+.petak svg{width:54px;display:block;margin:0 auto 4px}
+.petak .s1{background:var(--soft)}
+.petak .s2{background:var(--nila);border-color:var(--nila);color:#fff}
+#kosong{padding:32px 0}
+.kunci{display:flex;flex-wrap:wrap;gap:6px 20px;color:var(--dim);padding-top:8px}
+.kunci i{display:inline-block;width:16px;height:16px;border:1.5px solid var(--line);border-radius:4px;vertical-align:-3px;margin-right:6px}
+.kunci .s1{background:var(--soft)}.kunci .s2{background:var(--nila)}
+footer{background:var(--soft);padding-block:24px;font-size:15px}footer p{max-width:75ch}footer p+p{margin-top:8px}footer a{color:inherit}
