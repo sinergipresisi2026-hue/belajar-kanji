@@ -303,11 +303,23 @@ function open(k){
   setMode(ses?'ingat':mode);
 }
 const pool=()=>{const v=shownList();return v.some(x=>x===cur)?v:D};
-function move(n){const p=pool(),i=p.indexOf(cur);location.hash=idOf(p[(i+n+p.length)%p.length].k)}
+function move(n){const p=pool(),i=p.indexOf(cur);const k=p[(i+n+p.length)%p.length].k;open(k);if(curView==='latihan')history.replaceState(null,'','#latihan/'+idOf(k))}
 const top=()=>$('meja').scrollIntoView({behavior:calm?'auto':'smooth'});
+function parseHash(){
+  const raw=location.hash.replace(/^#/,'');
+  if(!raw)return {view:'latihan',kanji:null};
+  if(raw.startsWith('latihan/')){
+    const id=raw.slice(8);
+    return {view:'latihan',kanji:D.find(x=>idOf(x.k)===id)?.k||null};
+  }
+  if(['latihan','kartu','sesi','daftar','statistik'].includes(raw))return {view:raw,kanji:null};
+  const k=D.find(x=>idOf(x.k)===raw)?.k;
+  return {view:'latihan',kanji:k||null};
+}
 function route(){
-  const k=D.find(x=>'#'+idOf(x.k)===location.hash);
-  if(k&&(k!==cur||ses)){ses=null;open(k.k)}
+  const r=parseHash();
+  if(r.kanji&&(by[r.kanji]!==cur||ses)){ses=null;open(r.kanji)}
+  if(r.view!==curView)showView(r.view,true);
 }
 addEventListener('hashchange',route);
 addEventListener('keydown',e=>{
@@ -360,19 +372,23 @@ function list(){
   $('kosong').hidden=v.length>0;
 }
 function mark(k){const a=$('grid').querySelector(`[data-k="${k}"]`);if(a){a.className='s'+st(k);a.setAttribute('aria-current',cur?.k===k)}}
-function pick(e){const a=e.target.closest('a');if(!a)return;e.preventDefault();ses=null;const h='#'+idOf(a.dataset.k);if(location.hash===h)open(a.dataset.k);else location.hash=h;showView('latihan');window.scrollTo({top:0,behavior:calm?'auto':'smooth'})}
+function pick(e){const a=e.target.closest('a');if(!a)return;e.preventDefault();ses=null;open(a.dataset.k);showView('latihan');window.scrollTo({top:0,behavior:calm?'auto':'smooth'})}
 $('grid').onclick=pick;
 $('cari').oninput=$('lv').onchange=$('stt').onchange=list;
 
 /* ---------- navigasi tampilan & tema ---------- */
 let curView='latihan';
 const viewCbs=[];
-function showView(v){
+function showView(v,fromHash=false){
   curView=v;
   document.querySelectorAll('.view').forEach(el=>{el.hidden=el.dataset.view!==v});
   document.querySelectorAll('[data-view]').forEach(b=>{
     if(b.tagName==='BUTTON')b.setAttribute('aria-current',b.dataset.view===v?'page':'false');
   });
+  if(!fromHash){
+    const targetHash=v==='latihan'&&cur?'#latihan/'+idOf(cur.k):'#'+v;
+    if(location.hash!==targetHash)history.replaceState(null,'',targetHash);
+  }
   window.scrollTo({top:0,behavior:'auto'});
   viewCbs.forEach(fn=>fn(v));
 }
@@ -482,14 +498,13 @@ async function start(s){
   $('muat').hidden=true;
   if(MODES[s.mode])mode=s.mode;
   if(s.ses){ses={...s.ses,bad:new Set(s.ses.bad),saved:new Set(s.ses.saved)}}
-  const h=D.find(x=>'#'+idOf(x.k)===location.hash)?.k,l=load('kanji-last','');
-  open(ses?ses.q[ses.i]:h||(by[l]?l:'日'));list();stat();
+  const r=parseHash(),l=load('kanji-last','');
+  open(ses?ses.q[ses.i]:r.kanji||(by[l]?l:'日'));list();stat();
   findVoice();synth?.addEventListener?.('voiceschanged',findVoice);
-  if(location.hash==='#daftar')showView('daftar');
-  else if(location.hash==='#sesi')showView('sesi');
-  else if(location.hash==='#kartu')showView('kartu');
-  else if(location.hash==='#statistik')showView('statistik');
+  showView(r.view,true);
   readyCbs.forEach(fn=>fn());
+  const sp=$('splash');
+  if(sp){setTimeout(()=>{sp.classList.add('hide');setTimeout(()=>{sp.hidden=true},380)},350)}
   sync();
   if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
