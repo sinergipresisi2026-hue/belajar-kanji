@@ -28,15 +28,22 @@
 <div class="app-shell">
  <aside class="sidebar" aria-label="Navigasi utama">
   <div class="brand">
+   <button type="button" id="sideToggle" class="side-toggle" aria-label="Buka atau tutup sidebar" aria-expanded="true">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+   </button>
    <img src="./icon.svg" alt="Logo KanjiKu" class="brand-logo">
-   <div>
+   <div class="brand-text">
     <div class="brand-name">KanjiKu</div>
     <div class="brand-sub">JLPT N5 &amp; N4</div>
    </div>
   </div>
 
   <nav class="side-nav" id="sideNav">
-   <button type="button" class="nav-item" data-view="latihan" aria-current="page">
+   <button type="button" class="nav-item" data-view="dashboard" aria-current="page" title="Dashboard">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1Z"/></svg>
+    <span>Dashboard</span>
+   </button>
+   <button type="button" class="nav-item" data-view="latihan" title="Latihan Tulis">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
     <span>Latihan Tulis</span>
    </button>
@@ -86,8 +93,47 @@
  </header>
 
  <main class="main-area">
+  <!-- VIEW 0: DASHBOARD (PENDAHULUAN + PANDUAN + WAJIB LOGIN) -->
+  <section class="view" data-view="dashboard" id="dashboardView">
+   <div class="in dash-wrap">
+    <div class="dash-hero">
+     <div>
+      <span class="dash-badge" id="dashAuthBadge">🔒 Belum masuk</span>
+      <h2>Selamat Datang di KanjiKu</h2>
+      <p>Platform latihan menulis, flashcard, dan kuis kanji JLPT N5 &amp; N4 dengan penyimpanan progres otomatis ke cloud.</p>
+     </div>
+     <div class="dash-cta">
+      <button type="button" id="startLearnBtn" class="main">🔒 Masuk untuk Mulai Belajar</button>
+      <button type="button" id="dashAuthBtn">👤 Masuk / Daftar</button>
+     </div>
+    </div>
+
+    <div class="dash-grid">
+     <article class="scard">
+      <h3>Pendahuluan: Mengenal Kanji</h3>
+      <p><strong>Kanji (漢字)</strong> adalah huruf serapan dari Tiongkok yang digunakan dalam bahasa Jepang untuk menuliskan kata dasar (kata benda, akar kata kerja, dan kata sifat).</p>
+      <ul class="dash-list">
+       <li><strong>Kunyomi (訓読み):</strong> cara baca asli Jepang (umumnya saat kanji berdiri sendiri).</li>
+       <li><strong>Onyomi (音読み):</strong> cara baca serapan Tionghoa (umumnya saat kanji digabung dengan kanji lain).</li>
+       <li><strong>Urutan Goresan (書き順):</strong> menulis sesuai urutan membantu mengingat bentuk kanji lebih cepat dan rapi.</li>
+      </ul>
+     </article>
+
+     <article class="scard">
+      <h3>Panduan Menggunakan KanjiKu</h3>
+      <ul class="dash-list">
+       <li><strong>1. Masuk Akun:</strong> Login atau daftar terlebih dahulu agar semua menu latihan terbuka dan progres tersimpan aman di cloud.</li>
+       <li><strong>2. Latihan Tulis:</strong> Pelajari urutan goresan (<em>Contoh</em>), ikuti garis (<em>Jiplak</em>), lalu uji dari ingatan (<em>Ingatan</em>).</li>
+       <li><strong>3. Kartu &amp; Kuis:</strong> Gunakan <em>Flashcard</em> &amp; <em>Tebak Kanji</em> dengan filter tema serta <em>Smart Review</em>.</li>
+       <li><strong>4. Install App:</strong> Pasang sebagai aplikasi di HP/Desktop lewat tombol <strong>📲 Install App</strong>.</li>
+      </ul>
+     </article>
+    </div>
+   </div>
+  </section>
+
   <!-- VIEW 1: LATIHAN TULIS -->
-  <section class="view" data-view="latihan" id="meja">
+  <section class="view" data-view="latihan" id="meja" hidden>
    <div class="in">
     <p id="muat">Memuat data kanji…</p>
     <div id="kerja" hidden>
@@ -236,17 +282,17 @@
  </main>
 
  <nav class="bottom-nav" id="bottomNav" aria-label="Menu bawah">
-  <button type="button" class="bnav-item" data-view="latihan" aria-current="page">
+  <button type="button" class="bnav-item" data-view="dashboard" aria-current="page">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1Z"/></svg>
+   <span>Beranda</span>
+  </button>
+  <button type="button" class="bnav-item" data-view="latihan">
    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
    <span>Latihan</span>
   </button>
   <button type="button" class="bnav-item" data-view="kartu">
    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="14" height="16" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v14"/></svg>
    <span>Kartu</span>
-  </button>
-  <button type="button" class="bnav-item" data-view="sesi">
-   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-2.04ZM14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-2.04Z"/></svg>
-   <span>Ingatan</span>
   </button>
   <button type="button" class="bnav-item" data-view="daftar">
    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>

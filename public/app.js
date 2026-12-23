@@ -200,6 +200,9 @@ async function push(i){
   }catch{}
   const again=queue[i]===2;delete queue[i];if(again)push(i);
 }
+function isLocked(v){
+  return !sbUser && v!=='dashboard' && v!=='panduan';
+}
 function updateAuthUI(){
   const label=sbUser?('👤 '+(sbUser.email?sbUser.email.split('@')[0]:'Akun')):'👤 Masuk';
   const title=sbUser?('Login sebagai '+(sbUser.email||sbUser.id)):'Masuk atau daftar untuk simpan progres';
@@ -209,6 +212,16 @@ function updateAuthUI(){
     b.textContent=id==='authBtnMob'?(sbUser?'👤✓':'👤'):label;
     b.title=title;
   });
+  document.querySelectorAll('#sideNav button,#bottomNav button').forEach(b=>{
+    b.classList.toggle('locked',isLocked(b.dataset.view));
+  });
+  const badge=$('dashAuthBadge'),startBtn=$('startLearnBtn'),dashAuth=$('dashAuthBtn');
+  if(badge){
+    badge.textContent=sbUser?('✓ Masuk sebagai '+(sbUser.email||'Pengguna')):'🔒 Belum masuk';
+    badge.classList.toggle('ok',!!sbUser);
+  }
+  if(startBtn)startBtn.textContent=sbUser?'✏️ Mulai Belajar':'🔒 Masuk untuk Mulai Belajar';
+  if(dashAuth)dashAuth.hidden=!!sbUser;
   const out=$('authOutBox'),frm=$('authForm');
   if(out&&frm){
     out.hidden=!sbUser;
@@ -252,6 +265,7 @@ async function sync(){
       sbUser=newSession?.user||null;
       updateAuthUI();
       if(sbUser)await syncFromSupabase();
+      else if(isLocked(curView))showView('dashboard');
     });
   }catch{updateAuthUI();}
 }
@@ -307,14 +321,14 @@ function move(n){const p=pool(),i=p.indexOf(cur);const k=p[(i+n+p.length)%p.leng
 const top=()=>$('meja').scrollIntoView({behavior:calm?'auto':'smooth'});
 function parseHash(){
   const raw=location.hash.replace(/^#/,'');
-  if(!raw)return {view:'latihan',kanji:null};
+  if(!raw)return {view:'dashboard',kanji:null};
   if(raw.startsWith('latihan/')){
     const id=raw.slice(8);
     return {view:'latihan',kanji:D.find(x=>idOf(x.k)===id)?.k||null};
   }
-  if(['latihan','kartu','sesi','daftar','statistik','panduan'].includes(raw))return {view:raw,kanji:null};
+  if(['dashboard','latihan','kartu','sesi','daftar','statistik','panduan'].includes(raw))return {view:raw,kanji:null};
   const k=D.find(x=>idOf(x.k)===raw)?.k;
-  return {view:'latihan',kanji:k||null};
+  return {view:k?'latihan':'dashboard',kanji:k||null};
 }
 function route(){
   const r=parseHash();
@@ -377,9 +391,14 @@ $('grid').onclick=pick;
 $('cari').oninput=$('lv').onchange=$('stt').onchange=list;
 
 /* ---------- navigasi tampilan & tema ---------- */
-let curView='latihan';
+let curView='dashboard';
 const viewCbs=[];
 function showView(v,fromHash=false){
+  if(isLocked(v)){
+    if(!fromHash)openAuthModal('Silakan masuk terlebih dahulu di Dashboard untuk membuka menu ini.');
+    v='dashboard';
+    fromHash=false;
+  }
   curView=v;
   document.querySelectorAll('.view').forEach(el=>{el.hidden=el.dataset.view!==v});
   document.querySelectorAll('[data-view]').forEach(b=>{
@@ -395,6 +414,19 @@ function showView(v,fromHash=false){
 document.querySelectorAll('#sideNav button,#bottomNav button').forEach(b=>{
   b.onclick=()=>showView(b.dataset.view);
 });
+const shell=document.querySelector('.app-shell'),sideToggle=$('sideToggle');
+if(shell&&sideToggle){
+  const setCol=c=>{
+    shell.classList.toggle('collapsed',c);
+    sideToggle.setAttribute('aria-expanded',String(!c));
+  };
+  setCol(load('kanji-sidebar',false));
+  sideToggle.onclick=()=>{
+    const next=!shell.classList.contains('collapsed');
+    save('kanji-sidebar',next);
+    setCol(next);
+  };
+}
 
 function applyTheme(t){
   const dark=(t??(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))==='dark';
@@ -420,13 +452,18 @@ function setAuthMsg(msg,bad=false){
   m.textContent=msg;
   m.className=bad?'bad':'';
 }
-const openAuthModal=()=>{
-  setAuthMsg('');
+const openAuthModal=(msg='')=>{
+  setAuthMsg(msg);
   if(!sb)$('authMsg').textContent='Isi url & anonKey di public/supabase-config.js untuk mengaktifkan login.';
   $('authModal').showModal();
 };
-$('authBtn').onclick=openAuthModal;
-if($('authBtnMob'))$('authBtnMob').onclick=openAuthModal;
+$('authBtn').onclick=()=>openAuthModal();
+if($('authBtnMob'))$('authBtnMob').onclick=()=>openAuthModal();
+if($('dashAuthBtn'))$('dashAuthBtn').onclick=()=>openAuthModal();
+if($('startLearnBtn'))$('startLearnBtn').onclick=()=>{
+  if(sbUser)showView('latihan');
+  else openAuthModal('Silakan masuk atau daftar terlebih dahulu untuk mulai belajar.');
+};
 $('authClose').onclick=()=>$('authModal').close();
 $('authModal').onclick=e=>{if(e.target===$('authModal'))$('authModal').close()};
 $('authLogin').onclick=async()=>{
@@ -501,11 +538,11 @@ async function start(s){
   const r=parseHash(),l=load('kanji-last','');
   open(ses?ses.q[ses.i]:r.kanji||(by[l]?l:'日'));list();stat();
   findVoice();synth?.addEventListener?.('voiceschanged',findVoice);
-  showView(r.view,true);
   readyCbs.forEach(fn=>fn());
+  await sync();
+  showView(r.view,true);
   const sp=$('splash');
   if(sp){setTimeout(()=>{sp.classList.add('hide');setTimeout(()=>{sp.hidden=true},380)},350)}
-  sync();
   if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
 hot?.snapshot?.(()=>({mode,ses:ses&&{...ses,bad:[...ses.bad],saved:[...ses.saved]},...Object.fromEntries(['cari','lv','stt','sSrc','sN'].map(i=>[i,$(i).value]))}));
