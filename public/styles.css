@@ -72,6 +72,7 @@ button.main{background:var(--nila);border-color:var(--nila);color:#fff;font-weig
 
 .side-foot{margin-top:auto;display:grid;gap:10px;padding-top:14px;border-top:1px solid rgba(255,255,255,.12)}
 .side-stat{font-size:13px;color:#c9d6ff;padding-inline:4px}
+.side-credit{font-size:12px;color:#9fb2eb;text-align:center;padding-top:4px;opacity:.9}
 .side-tools{display:flex;gap:8px}
 .side-tools .hdr-btn{flex:1;justify-content:center}
 .install-btn{width:100%;justify-content:center;background:rgba(255,127,94,.22)!important;border-color:rgba(255,127,94,.6)!important}
@@ -101,7 +102,7 @@ button.main{background:var(--nila);border-color:var(--nila);color:#fff;font-weig
   .mobile-actions{display:flex;gap:6px;align-items:center}
   .main-area{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
   .bottom-nav{
-    display:grid;grid-template-columns:repeat(5,1fr);
+    display:grid;grid-template-columns:repeat(6,1fr);
     position:fixed;bottom:0;left:0;right:0;z-index:30;
     background:var(--paper);border-top:1.5px solid var(--line);
     padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));
@@ -110,7 +111,7 @@ button.main{background:var(--nila);border-color:var(--nila);color:#fff;font-weig
   .bnav-item{
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
     min-height:50px;padding:4px 2px;border:none;border-radius:10px;background:transparent;
-    color:var(--dim);font-size:11px;font-weight:700;
+    color:var(--dim);font-size:10px;font-weight:700;
   }
   .bnav-item[aria-current=page]{color:var(--nila);background:var(--soft)}
   :root[data-theme=dark] .bnav-item[aria-current=page]{color:#eef1fb}
@@ -224,6 +225,13 @@ h3{font-size:19px;font-weight:800}
 .pwa-box h3{font-size:18px;margin-bottom:4px}
 .app-foot{font-size:14px;color:var(--dim);padding-top:8px;border-top:1px solid var(--line)}
 .app-foot a{color:inherit}
+
+/* ---------- Panduan Pengguna ---------- */
+.guide-wrap h2{font-size:26px;font-weight:800;margin-bottom:6px}
+.guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.guide-grid h3{font-size:18px;margin-bottom:8px;color:var(--nila)}
+:root[data-theme=dark] .guide-grid h3{color:#dbe5ff}
+.guide-grid ul{margin:8px 0 0;padding-left:18px;display:grid;gap:6px;font-size:14px}
 
 /* ---------- Modal Auth ---------- */
 #authModal{max-width:420px;width:calc(100% - 32px);padding:24px;border:1.5px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink)}

@@ -312,7 +312,7 @@ function parseHash(){
     const id=raw.slice(8);
     return {view:'latihan',kanji:D.find(x=>idOf(x.k)===id)?.k||null};
   }
-  if(['latihan','kartu','sesi','daftar','statistik'].includes(raw))return {view:raw,kanji:null};
+  if(['latihan','kartu','sesi','daftar','statistik','panduan'].includes(raw))return {view:raw,kanji:null};
   const k=D.find(x=>idOf(x.k)===raw)?.k;
   return {view:'latihan',kanji:k||null};
 }

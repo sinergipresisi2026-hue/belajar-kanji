@@ -56,6 +56,10 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
     <span>Statistik</span>
    </button>
+   <button type="button" class="nav-item" data-view="panduan">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 4.8.8c0 1.7-2.3 2.2-2.3 3.7M12 17h.01"/></svg>
+    <span>Panduan</span>
+   </button>
   </nav>
 
   <div class="side-foot">
@@ -65,6 +69,7 @@
     <button type="button" id="themeBtn" class="hdr-btn" aria-label="Ganti tema terang atau gelap"></button>
     <button type="button" id="authBtn" class="hdr-btn" aria-label="Akun dan sinkronisasi progres">👤 Masuk</button>
    </div>
+   <p class="side-credit">Created By Finan Muflih Ismail</p>
   </div>
  </aside>
 
@@ -176,6 +181,58 @@
     </footer>
    </div>
   </section>
+
+  <!-- VIEW 6: PANDUAN PENGGUNA -->
+  <section class="view" data-view="panduan" id="panduanView" hidden>
+   <div class="in guide-wrap">
+    <h2>Panduan Pengguna</h2>
+    <p class="ket" style="margin-bottom:16px">Petunjuk singkat menggunakan aplikasi belajar kanji <strong>KanjiKu</strong>.</p>
+
+    <div class="guide-grid">
+     <article class="scard">
+      <h3>1. Latihan Tulis</h3>
+      <p>Pilih salah satu dari 4 mode papan tulis:</p>
+      <ul>
+       <li><strong>Contoh:</strong> lihat animasi urutan goresan kanji.</li>
+       <li><strong>Jiplak:</strong> ikuti garis panduan dari titik merah.</li>
+       <li><strong>Ingatan:</strong> tulis kanji tanpa panduan garis.</li>
+       <li><strong>Bebas:</strong> tulis bebas lalu bandingkan dengan bentuk asli.</li>
+      </ul>
+     </article>
+
+     <article class="scard">
+      <h3>2. Kartu &amp; Kuis</h3>
+      <p>Belajar cepat ala flashcard &amp; tebak kanji:</p>
+      <ul>
+       <li><strong>Flashcard:</strong> tebak arti/bacaan, lalu klik <em>Balik kartu</em> untuk melihat animasi goresan.</li>
+       <li><strong>Tebak Kanji:</strong> kuis pilihan ganda (arti, kanji, dan kata).</li>
+       <li><strong>Prioritaskan belum hafal:</strong> mengurutkan kanji yang perlu diulang terlebih dahulu.</li>
+      </ul>
+     </article>
+
+     <article class="scard">
+      <h3>3. Akun &amp; Simpan Progres</h3>
+      <ul>
+       <li>Tanpa login, progres tetap tersimpan otomatis di browser perangkat Anda.</li>
+       <li>Klik <strong>👤 Masuk</strong> untuk mendaftar (email valid &amp; sandi minimal 6 karakter) agar progres tersinkron ke cloud dan aman saat ganti perangkat.</li>
+      </ul>
+     </article>
+
+     <article class="scard">
+      <h3>4. Install Aplikasi &amp; Pintasan</h3>
+      <ul>
+       <li><strong>Android / Chrome / Edge:</strong> klik tombol <strong>📲 Install App</strong> atau ikon install di address bar.</li>
+       <li><strong>iPhone (Safari):</strong> ketuk tombol <em>Share</em> → <em>Add to Home Screen</em>.</li>
+       <li><strong>Keyboard Desktop:</strong> tekan panah <strong>←</strong> / <strong>→</strong> untuk berpindah kanji.</li>
+      </ul>
+     </article>
+    </div>
+
+    <footer class="app-foot" style="margin-top:20px">
+     <p><strong>KanjiKu</strong> · Created By Finan Muflih Ismail</p>
+    </footer>
+   </div>
+  </section>
  </main>
 
  <nav class="bottom-nav" id="bottomNav" aria-label="Menu bawah">
@@ -198,6 +255,10 @@
   <button type="button" class="bnav-item" data-view="statistik">
    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
    <span>Statistik</span>
+  </button>
+  <button type="button" class="bnav-item" data-view="panduan">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 4.8.8c0 1.7-2.3 2.2-2.3 3.7M12 17h.01"/></svg>
+   <span>Panduan</span>
   </button>
  </nav>
 </div>
