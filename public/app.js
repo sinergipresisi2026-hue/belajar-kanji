@@ -161,11 +161,23 @@ function finish(){
 }
 
 /* ---------- kemajuan ---------- */
+function touchStreak(){
+  const today=new Date().toISOString().slice(0,10);
+  const s=load('kanji-streak',{count:0,lastDate:''});
+  if(s.lastDate===today)return s;
+  const yest=new Date(Date.now()-864e5).toISOString().slice(0,10);
+  s.count=s.lastDate===yest?s.count+1:1;
+  s.lastDate=today;
+  save('kanji-streak',s);
+  return s;
+}
 function record(s){
   const i=idOf(cur.k),o=prog[i]||{s:0,n:0};
   // jiplak tidak menurunkan status hafal; gagal dari ingatan menurunkannya
   prog[i]={s:mode==='ingat'?s:Math.max(o.s,s),n:o.n+1,t:Date.now()};
+  touchStreak();
   ses?.saved.add(cur.k);save('kanji-prog',prog);push(i);stat();mark(cur.k);
+  window.KanjiApp?.emitSync?.();
 }
 const queue={};
 let sb=null,sbUser=null;
@@ -189,16 +201,14 @@ async function push(i){
   const again=queue[i]===2;delete queue[i];if(again)push(i);
 }
 function updateAuthUI(){
-  const b=$('authBtn');
-  if(!b)return;
-  if(sbUser){
-    const name=sbUser.email?sbUser.email.split('@')[0]:'Akun';
-    b.textContent='👤 '+name;
-    b.title='Login sebagai '+(sbUser.email||sbUser.id);
-  }else{
-    b.textContent='👤 Masuk';
-    b.title='Masuk atau daftar untuk simpan progres';
-  }
+  const label=sbUser?('👤 '+(sbUser.email?sbUser.email.split('@')[0]:'Akun')):'👤 Masuk';
+  const title=sbUser?('Login sebagai '+(sbUser.email||sbUser.id)):'Masuk atau daftar untuk simpan progres';
+  ['authBtn','authBtnMob'].forEach(id=>{
+    const b=$(id);
+    if(!b)return;
+    b.textContent=id==='authBtnMob'?(sbUser?'👤✓':'👤'):label;
+    b.title=title;
+  });
   const out=$('authOutBox'),frm=$('authForm');
   if(out&&frm){
     out.hidden=!sbUser;
@@ -221,7 +231,7 @@ async function syncFromSupabase(){
         ch=true;
       }
     });
-    if(ch){save('kanji-prog',prog);stat();list();}
+    if(ch){save('kanji-prog',prog);stat();list();window.KanjiApp?.emitSync?.();}
     const toUpload=Object.keys(prog).filter(i=>prog[i].t>(seen[i]||0));
     if(toUpload.length){
       const rows=toUpload.map(i=>({user_id:sbUser.id,kanji_id:i,s:prog[i].s,n:prog[i].n,t:prog[i].t,updated_at:new Date().toISOString()}));
@@ -309,9 +319,22 @@ addEventListener('keydown',e=>{
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 function sesStart(q){ses={q:q.map(x=>x.k??x),i:0,bad:new Set,saved:new Set};open(ses.q[0]);top()}
 $('sGo').onclick=()=>{
-  const s=$('sSrc').value,p=D.filter(x=>s==='all'||x.level===s||(s==='group'&&x.group===cur.group&&x.level===cur.level)||(s==='ulang'&&st(x.k)===1));
-  if(!p.length){ses=null;$('kerja').hidden=true;$('hasil').hidden=false;$('hasil').innerHTML='<h2>Belum ada yang perlu diulang</h2><p>Kanji yang pernah ditulis tetapi belum hafal akan muncul di sini.</p><div class="bar"><button class="main" id="back">Kembali belajar</button></div>';stop();top();return}
+  const s=$('sSrc').value;
+  let p;
+  if(s==='srs'){
+    p=[...D].sort((a,b)=>{
+      const sa=st(a.k)===2?1:0,sb=st(b.k)===2?1:0;
+      if(sa!==sb)return sa-sb;
+      return (prog[idOf(a.k)]?.t||0)-(prog[idOf(b.k)]?.t||0);
+    });
+    sesStart(p.slice(0,+$('sN').value));
+    showView('latihan');
+    return;
+  }
+  p=D.filter(x=>s==='all'||x.level===s||(s==='group'&&x.group===cur.group&&x.level===cur.level)||(s==='ulang'&&st(x.k)===1));
+  if(!p.length){ses=null;$('kerja').hidden=true;$('hasil').hidden=false;$('hasil').innerHTML='<h2>Belum ada yang perlu diulang</h2><p>Kanji yang pernah ditulis tetapi belum hafal akan muncul di sini.</p><div class="bar"><button class="main" id="back">Kembali belajar</button></div>';stop();showView('latihan');return}
   sesStart(mix(p).slice(0,+$('sN').value));
+  showView('latihan');
 };
 function sesNext(){ses.i++;if(ses.i<ses.q.length)open(ses.q[ses.i]);else sesEnd()}
 function sesEnd(){
@@ -337,23 +360,42 @@ function list(){
   $('kosong').hidden=v.length>0;
 }
 function mark(k){const a=$('grid').querySelector(`[data-k="${k}"]`);if(a){a.className='s'+st(k);a.setAttribute('aria-current',cur?.k===k)}}
-function pick(e){const a=e.target.closest('a');if(!a)return;e.preventDefault();ses=null;const h='#'+idOf(a.dataset.k);if(location.hash===h)open(a.dataset.k);else location.hash=h;top()}
+function pick(e){const a=e.target.closest('a');if(!a)return;e.preventDefault();ses=null;const h='#'+idOf(a.dataset.k);if(location.hash===h)open(a.dataset.k);else location.hash=h;showView('latihan');window.scrollTo({top:0,behavior:calm?'auto':'smooth'})}
 $('grid').onclick=pick;
 $('cari').oninput=$('lv').onchange=$('stt').onchange=list;
-for(const [a,b] of [['toList','daftar'],['toSes','sesi']])$(a).onclick=e=>{e.preventDefault();$(b).scrollIntoView({behavior:calm?'auto':'smooth'})};
+
+/* ---------- navigasi tampilan & tema ---------- */
+let curView='latihan';
+const viewCbs=[];
+function showView(v){
+  curView=v;
+  document.querySelectorAll('.view').forEach(el=>{el.hidden=el.dataset.view!==v});
+  document.querySelectorAll('[data-view]').forEach(b=>{
+    if(b.tagName==='BUTTON')b.setAttribute('aria-current',b.dataset.view===v?'page':'false');
+  });
+  window.scrollTo({top:0,behavior:'auto'});
+  viewCbs.forEach(fn=>fn(v));
+}
+document.querySelectorAll('#sideNav button,#bottomNav button').forEach(b=>{
+  b.onclick=()=>showView(b.dataset.view);
+});
+
 function applyTheme(t){
   const dark=(t??(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))==='dark';
   if(t)document.documentElement.dataset.theme=t;
-  const b=$('themeBtn');
+  const b=$('themeBtn'),m=$('themeBtnMob');
   if(b){b.textContent=dark?'☀️ Terang':'🌙 Gelap';b.setAttribute('aria-pressed',dark)}
+  if(m){m.textContent=dark?'☀️':'🌙';m.setAttribute('aria-pressed',dark)}
 }
 applyTheme(load('kanji-theme',null));
-$('themeBtn').onclick=()=>{
+const toggleTheme=()=>{
   const curDark=(document.documentElement.dataset.theme??(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))==='dark';
   const next=curDark?'light':'dark';
   save('kanji-theme',next);
   applyTheme(next);
 };
+$('themeBtn').onclick=toggleTheme;
+if($('themeBtnMob'))$('themeBtnMob').onclick=toggleTheme;
 
 /* ---------- akun supabase ---------- */
 function setAuthMsg(msg,bad=false){
@@ -362,11 +404,13 @@ function setAuthMsg(msg,bad=false){
   m.textContent=msg;
   m.className=bad?'bad':'';
 }
-$('authBtn').onclick=()=>{
+const openAuthModal=()=>{
   setAuthMsg('');
   if(!sb)$('authMsg').textContent='Isi url & anonKey di public/supabase-config.js untuk mengaktifkan login.';
   $('authModal').showModal();
 };
+$('authBtn').onclick=openAuthModal;
+if($('authBtnMob'))$('authBtnMob').onclick=openAuthModal;
 $('authClose').onclick=()=>$('authModal').close();
 $('authModal').onclick=e=>{if(e.target===$('authModal'))$('authModal').close()};
 $('authLogin').onclick=async()=>{
@@ -399,6 +443,29 @@ $('authLogout').onclick=async()=>{
   setAuthMsg('Anda sudah keluar.');
 };
 
+const readyCbs=[],syncCbs=[];
+window.KanjiApp={
+  getData:()=>D,
+  getProg:()=>prog,
+  status:st,
+  idOf,
+  esc,
+  romaji,
+  touchStreak,
+  showView,
+  setStatus(k,s){
+    const i=idOf(k),o=prog[i]||{s:0,n:0};
+    prog[i]={s,n:o.n+1,t:Date.now()};
+    touchStreak();
+    save('kanji-prog',prog);push(i);stat();mark(k);
+    syncCbs.forEach(fn=>fn());
+  },
+  onReady(fn){if(D.length)fn();else readyCbs.push(fn)},
+  onSync(fn){syncCbs.push(fn)},
+  onView(fn){viewCbs.push(fn)},
+  emitSync(){syncCbs.forEach(fn=>fn())}
+};
+
 /* ---------- mulai ---------- */
 const hot=window.claude?.hot;
 async function start(s){
@@ -418,8 +485,13 @@ async function start(s){
   const h=D.find(x=>'#'+idOf(x.k)===location.hash)?.k,l=load('kanji-last','');
   open(ses?ses.q[ses.i]:h||(by[l]?l:'日'));list();stat();
   findVoice();synth?.addEventListener?.('voiceschanged',findVoice);
-  if(['#daftar','#sesi'].includes(location.hash))$(location.hash.slice(1)).scrollIntoView();
+  if(location.hash==='#daftar')showView('daftar');
+  else if(location.hash==='#sesi')showView('sesi');
+  else if(location.hash==='#kartu')showView('kartu');
+  else if(location.hash==='#statistik')showView('statistik');
+  readyCbs.forEach(fn=>fn());
   sync();
+  if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
 hot?.snapshot?.(()=>({mode,ses:ses&&{...ses,bad:[...ses.bad],saved:[...ses.saved]},...Object.fromEntries(['cari','lv','stt','sSrc','sN'].map(i=>[i,$(i).value]))}));
 hot?.ready?hot.ready(start):start(hot?.data);

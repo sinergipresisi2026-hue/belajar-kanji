@@ -2,60 +2,196 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<title>Buku latihan kanji N5 N4</title>
-<meta name="description" content="Website belajar kanji JLPT N5 dan N4 berbahasa Indonesia dengan animasi urutan goresan, latihan menulis, sesi ingatan, dan sinkronisasi progres.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;600;800&display=swap">
+<title>KanjiKu — Buku Latihan Kanji N5 &amp; N4</title>
+<meta name="description" content="Website belajar kanji JLPT N5 dan N4 berbahasa Indonesia dengan animasi urutan goresan, latihan menulis, flashcard, kuis, dan sinkronisasi progres.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#24408e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="manifest" href="./manifest.json">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;600;700;800&family=Klee+One:wght@600&display=swap">
 <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
 
-<header>
- <div class="in">
-  <h1>Buku latihan kanji</h1>
-  <span id="stat"></span>
-  <a href="#daftar" id="toList">Daftar kanji</a>
-  <a href="#sesi" id="toSes">Sesi latihan</a>
-  <button type="button" id="themeBtn" aria-label="Ganti tema terang atau gelap"></button>
-  <button type="button" id="authBtn" aria-label="Akun dan sinkronisasi progres">👤 Masuk</button>
- </div>
-</header>
-
-<section id="meja"><div class="in">
- <p id="muat">Memuat data kanji…</p>
- <div id="kerja" hidden>
-  <div>
-   <div id="tabs" role="group" aria-label="Mode papan tulis"></div>
-   <svg id="papan" viewBox="0 0 109 109" role="img" aria-label="Papan tulis kanji"><g><line class="g" x1="54.5" y1="0" x2="54.5" y2="109"/><line class="g" x1="0" y1="54.5" x2="109" y2="54.5"/></g><g id="lap"></g></svg>
-   <p id="pesan" aria-live="polite"></p>
-   <div class="bar" id="alat"></div>
+<div class="app-shell">
+ <aside class="sidebar" aria-label="Navigasi utama">
+  <div class="brand">
+   <img src="./icon.svg" alt="Logo KanjiKu" class="brand-logo">
+   <div>
+    <div class="brand-name">KanjiKu</div>
+    <div class="brand-sub">JLPT N5 &amp; N4</div>
+   </div>
   </div>
-  <div id="kartu"></div>
- </div>
- <div id="hasil" hidden></div>
-</div></section>
 
-<section id="sesi"><div class="in">
- <div><h2>Tulis dari ingatan</h2><p>Anda melihat arti dan bacaannya, lalu menulis kanjinya tanpa contoh.</p></div>
- <label>Ambil dari<select id="sSrc"><option value="N5">N5</option><option value="N4">N4</option><option value="all">N5 dan N4</option><option value="group">Tema yang sedang dibuka</option><option value="ulang">Belum hafal, sudah pernah ditulis</option></select></label>
- <label>Jumlah<select id="sN"><option>5</option><option selected>10</option><option>20</option></select></label>
- <button id="sGo">Mulai sesi</button>
-</div></section>
+  <nav class="side-nav" id="sideNav">
+   <button type="button" class="nav-item" data-view="latihan" aria-current="page">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+    <span>Latihan Tulis</span>
+   </button>
+   <button type="button" class="nav-item" data-view="kartu">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="14" height="16" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v14"/></svg>
+    <span>Kartu &amp; Kuis</span>
+   </button>
+   <button type="button" class="nav-item" data-view="sesi">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-2.04ZM14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-2.04Z"/></svg>
+    <span>Sesi Ingatan</span>
+   </button>
+   <button type="button" class="nav-item" data-view="daftar">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    <span>Daftar Kanji</span>
+   </button>
+   <button type="button" class="nav-item" data-view="statistik">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+    <span>Statistik</span>
+   </button>
+  </nav>
 
-<main id="daftar"><div class="in">
- <div id="saring"><h2>Daftar kanji</h2>
-  <label>Cari arti, bacaan, atau kanji<input id="cari" type="search" placeholder="air, mizu, みず, 水" autocomplete="off"></label>
-  <label>Tingkat<select id="lv"><option value="">N5 dan N4</option><option>N5</option><option>N4</option></select></label>
-  <label>Status<select id="stt"><option value="">Semua</option><option value="0">Belum ditulis</option><option value="1">Pernah ditulis</option><option value="2">Hafal</option></select></label>
- </div>
- <p class="kunci"><span><i></i>Belum ditulis</span><span><i class="s1"></i>Pernah ditulis</span><span><i class="s2"></i>Hafal: ditulis dari ingatan, paling banyak satu salah</span></p>
- <div id="grid"></div><p id="kosong" hidden>Tidak ada kanji yang cocok. Coba kata lain atau ubah saringan.</p>
-</div></main>
+  <div class="side-foot">
+   <p id="stat" class="side-stat"></p>
+   <button type="button" id="installBtn" class="hdr-btn install-btn" hidden>📲 Install App</button>
+   <div class="side-tools">
+    <button type="button" id="themeBtn" class="hdr-btn" aria-label="Ganti tema terang atau gelap"></button>
+    <button type="button" id="authBtn" class="hdr-btn" aria-label="Akun dan sinkronisasi progres">👤 Masuk</button>
+   </div>
+  </div>
+ </aside>
 
-<footer><div class="in">
- <p>Pembagian N5 dan N4 di sini mengikuti daftar yang umum dipakai pelajar, karena JLPT tidak menerbitkan daftar kanji resmi.</p>
- <p>Data goresan: <a href="https://kanjivg.tagaini.net">KanjiVG</a> © Ulrich Apel, lisensi <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. Jalur goresan diambil dari berkas aslinya; data kanji di halaman ini dibagikan dengan lisensi yang sama.</p>
-</div></footer>
+ <header class="mobile-bar">
+  <div class="brand">
+   <img src="./icon.svg" alt="Logo KanjiKu" class="brand-logo">
+   <span class="brand-name">KanjiKu</span>
+  </div>
+  <div class="mobile-actions">
+   <button type="button" id="installBtnMob" class="hdr-btn" hidden>📲</button>
+   <button type="button" id="themeBtnMob" class="hdr-btn" aria-label="Ganti tema"></button>
+   <button type="button" id="authBtnMob" class="hdr-btn" aria-label="Akun">👤</button>
+  </div>
+ </header>
+
+ <main class="main-area">
+  <!-- VIEW 1: LATIHAN TULIS -->
+  <section class="view" data-view="latihan" id="meja">
+   <div class="in">
+    <p id="muat">Memuat data kanji…</p>
+    <div id="kerja" hidden>
+     <div>
+      <div id="tabs" role="group" aria-label="Mode papan tulis"></div>
+      <svg id="papan" viewBox="0 0 109 109" role="img" aria-label="Papan tulis kanji"><g><line class="g" x1="54.5" y1="0" x2="54.5" y2="109"/><line class="g" x1="0" y1="54.5" x2="109" y2="54.5"/></g><g id="lap"></g></svg>
+      <p id="pesan" aria-live="polite"></p>
+      <div class="bar" id="alat"></div>
+     </div>
+     <div id="kartu"></div>
+    </div>
+    <div id="hasil" hidden></div>
+   </div>
+  </section>
+
+  <!-- VIEW 2: KARTU & KUIS (Karya Sensei + Smart Review) -->
+  <section class="view" data-view="kartu" id="kartuView" hidden>
+   <div class="in kartu-wrap">
+    <div class="view-head">
+     <div>
+      <h2>Kartu &amp; Kuis Kanji</h2>
+      <p class="ket" id="kSum"></p>
+     </div>
+     <label class="opt srs-opt"><input type="checkbox" id="kSrs">Prioritaskan belum hafal</label>
+    </div>
+    <div class="k-row" id="kModes"></div>
+    <div class="k-row" id="kLevels"></div>
+    <div class="k-row" id="kGroups"></div>
+    <div id="kCard"></div>
+    <div class="k-row" id="kCtl"></div>
+   </div>
+  </section>
+
+  <!-- VIEW 3: SESI INGATAN -->
+  <section class="view" data-view="sesi" id="sesi" hidden>
+   <div class="in">
+    <div class="sesi-card">
+     <div>
+      <h2>Tulis dari ingatan</h2>
+      <p>Anda melihat arti dan bacaannya, lalu menulis kanjinya tanpa contoh.</p>
+     </div>
+     <div class="sesi-form">
+      <label>Ambil dari
+       <select id="sSrc">
+        <option value="srs">Smart Review (prioritas perlu diulang)</option>
+        <option value="N5">N5</option>
+        <option value="N4">N4</option>
+        <option value="all">N5 dan N4</option>
+        <option value="group">Tema yang sedang dibuka</option>
+        <option value="ulang">Belum hafal, sudah pernah ditulis</option>
+       </select>
+      </label>
+      <label>Jumlah
+       <select id="sN"><option>5</option><option selected>10</option><option>20</option></select>
+      </label>
+      <button id="sGo" class="main">Mulai sesi</button>
+     </div>
+    </div>
+   </div>
+  </section>
+
+  <!-- VIEW 4: DAFTAR KANJI -->
+  <section class="view" data-view="daftar" id="daftar" hidden>
+   <div class="in">
+    <div id="saring">
+     <h2>Daftar kanji</h2>
+     <label>Cari arti, bacaan, atau kanji<input id="cari" type="search" placeholder="air, mizu, みず, 水" autocomplete="off"></label>
+     <label>Tingkat<select id="lv"><option value="">N5 dan N4</option><option>N5</option><option>N4</option></select></label>
+     <label>Status<select id="stt"><option value="">Semua</option><option value="0">Belum ditulis</option><option value="1">Pernah ditulis</option><option value="2">Hafal</option></select></label>
+    </div>
+    <p class="kunci"><span><i></i>Belum ditulis</span><span><i class="s1"></i>Pernah ditulis</span><span><i class="s2"></i>Hafal: ditulis dari ingatan, paling banyak satu salah</span></p>
+    <div id="grid"></div>
+    <p id="kosong" hidden>Tidak ada kanji yang cocok. Coba kata lain atau ubah saringan.</p>
+   </div>
+  </section>
+
+  <!-- VIEW 5: STATISTIK & INSTALL APP -->
+  <section class="view" data-view="statistik" id="statView" hidden>
+   <div class="in">
+    <h2>Statistik Belajar</h2>
+    <div class="stat-cards" id="statCards"></div>
+    <div class="pwa-box" id="pwaBox">
+     <div>
+      <h3>Pasang Aplikasi KanjiKu</h3>
+      <p class="ket" id="pwaHint">Simpan di layar utama HP atau desktop agar bisa dibuka cepat seperti aplikasi native.</p>
+     </div>
+     <button type="button" id="installBtnStat" class="main">📲 Install Aplikasi</button>
+    </div>
+    <footer class="app-foot">
+     <p>Pembagian N5 dan N4 mengikuti daftar umum pelajar. Data goresan: <a href="https://kanjivg.tagaini.net" target="_blank" rel="noopener">KanjiVG</a> © Ulrich Apel (CC BY-SA 3.0).</p>
+    </footer>
+   </div>
+  </section>
+ </main>
+
+ <nav class="bottom-nav" id="bottomNav" aria-label="Menu bawah">
+  <button type="button" class="bnav-item" data-view="latihan" aria-current="page">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+   <span>Latihan</span>
+  </button>
+  <button type="button" class="bnav-item" data-view="kartu">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="14" height="16" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v14"/></svg>
+   <span>Kartu</span>
+  </button>
+  <button type="button" class="bnav-item" data-view="sesi">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-2.04ZM14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-2.04Z"/></svg>
+   <span>Ingatan</span>
+  </button>
+  <button type="button" class="bnav-item" data-view="daftar">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+   <span>Daftar</span>
+  </button>
+  <button type="button" class="bnav-item" data-view="statistik">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+   <span>Statistik</span>
+  </button>
+ </nav>
+</div>
 
 <dialog id="authModal" aria-labelledby="authTitle">
  <div class="auth-head">
@@ -81,5 +217,6 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./supabase-config.js"></script>
 <script src="./app.js"></script>
+<script src="./kartu.js"></script>
 </body>
 </html>
