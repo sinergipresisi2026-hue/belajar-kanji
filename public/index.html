@@ -33,9 +33,11 @@ header .in{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;padding-b
 h1{font-size:24px;font-weight:800;line-height:1.1;margin-right:auto}
 header a{color:#fff;font-weight:600;padding:10px 0}
 #stat{color:#dbe5ff}
+#themeBtn{min-height:36px;padding:0 12px;border:1.5px solid rgba(255,255,255,.35);border-radius:999px;background:rgba(255,255,255,.12);color:#fff;font-size:14px;font-weight:600}
+#themeBtn:hover{background:rgba(255,255,255,.22)}
 @media(max-width:680px){header .in{gap:0 18px;font-size:15px;padding-block:12px 4px}h1{flex:1 1 100%}#stat{margin-right:auto}}
 </style>
-<header><div class="in"><h1>Buku latihan kanji</h1><span id="stat"></span><a href="#daftar" id="toList">Daftar kanji</a><a href="#sesi" id="toSes">Sesi latihan</a></div></header>
+<header><div class="in"><h1>Buku latihan kanji</h1><span id="stat"></span><a href="#daftar" id="toList">Daftar kanji</a><a href="#sesi" id="toSes">Sesi latihan</a><button type="button" id="themeBtn" aria-label="Ganti tema terang atau gelap"></button></div></header>
 
 <style>
 #meja{background:var(--soft);padding-block:clamp(16px,2.5vw,32px)}
@@ -701,6 +703,19 @@ function pick(e){const a=e.target.closest('a');if(!a)return;e.preventDefault();s
 $('grid').onclick=pick;
 $('cari').oninput=$('lv').onchange=$('stt').onchange=list;
 for(const [a,b] of [['toList','daftar'],['toSes','sesi']])$(a).onclick=e=>{e.preventDefault();$(b).scrollIntoView({behavior:calm?'auto':'smooth'})};
+function applyTheme(t){
+  const dark=(t??(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))==='dark';
+  if(t)document.documentElement.dataset.theme=t;
+  const b=$('themeBtn');
+  if(b){b.textContent=dark?'☀️ Terang':'🌙 Gelap';b.setAttribute('aria-pressed',dark)}
+}
+applyTheme(load('kanji-theme',null));
+$('themeBtn').onclick=()=>{
+  const curDark=(document.documentElement.dataset.theme??(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))==='dark';
+  const next=curDark?'light':'dark';
+  save('kanji-theme',next);
+  applyTheme(next);
+};
 
 /* ---------- mulai ---------- */
 const hot=window.claude?.hot;
