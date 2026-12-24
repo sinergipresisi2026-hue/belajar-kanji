@@ -1,4 +1,4 @@
-const CACHE = 'kanjiku-v9';
+const CACHE = 'kanjiku-v10';
 const ASSETS = [
   '/',
   '/index.html',
