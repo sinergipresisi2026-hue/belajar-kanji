@@ -134,3 +134,11 @@ drop policy if exists "Feedback: owner or admin delete" on public.feedback;
 create policy "Feedback: owner or admin delete"
   on public.feedback for delete
   using (auth.uid() = user_id or public.is_admin());
+
+-- 5. Berikan hak akses tabel ke role anon & authenticated
+grant usage on schema public to anon, authenticated;
+grant select, insert, update on public.profiles to authenticated;
+grant select, insert, update, delete on public.kanji_progress to authenticated;
+grant select on public.feedback to anon, authenticated;
+grant insert, delete on public.feedback to authenticated;
+grant usage, select on all sequences in schema public to authenticated;

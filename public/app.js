@@ -190,7 +190,7 @@ async function push(i){
   try{
     const item=prog[i];
     if(item){
-      await sb.from('kanji_progress').upsert({
+      const {error}=await sb.from('kanji_progress').upsert({
         user_id:sbUser.id,
         kanji_id:i,
         s:item.s,
@@ -198,6 +198,7 @@ async function push(i){
         t:item.t,
         updated_at:new Date().toISOString()
       },{onConflict:'user_id,kanji_id'});
+      if(error)console.error('Supabase push error:',error);
     }
   }catch{}
   const again=queue[i]===2;delete queue[i];if(again)push(i);
