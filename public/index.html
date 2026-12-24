@@ -71,6 +71,10 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.8l-5.8 3.1 1.1-6.5L2.6 9.8l6.5-.9Z"/></svg>
     <span>Rating &amp; Saran</span>
    </button>
+   <button type="button" class="nav-item" data-view="peringkat" title="Papan Peringkat">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4ZM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg>
+    <span>Peringkat</span>
+   </button>
    <button type="button" class="nav-item" data-view="admin" id="adminNavBtn" title="Kelola Pengguna" hidden>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l7 4v6c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6Z"/></svg>
     <span>Admin</span>
@@ -324,7 +328,33 @@
    </div>
   </section>
 
-  <!-- VIEW 8: ADMIN DASHBOARD -->
+  <!-- VIEW 8: PAPAN PERINGKAT -->
+  <section class="view" data-view="peringkat" id="peringkatView" hidden>
+   <div class="in guide-wrap">
+    <div class="view-head">
+     <div>
+      <h2>Papan Peringkat</h2>
+      <p class="ket">Top 15 pelajar berdasarkan jumlah kanji hafal &amp; streak harian.</p>
+     </div>
+     <button type="button" id="lbRefresh">🔄 Muat Ulang</button>
+    </div>
+    <div class="scard" style="overflow-x:auto">
+     <table class="adm-table">
+      <thead>
+       <tr>
+        <th>#</th>
+        <th>Nama</th>
+        <th>Kanji Hafal</th>
+        <th>Streak</th>
+       </tr>
+      </thead>
+      <tbody id="lbBody"></tbody>
+     </table>
+    </div>
+   </div>
+  </section>
+
+  <!-- VIEW 9: ADMIN DASHBOARD -->
   <section class="view" data-view="admin" id="adminView" hidden>
    <div class="in">
     <div class="view-head">
@@ -373,6 +403,8 @@
    <button type="submit" id="authLogin" class="main">Masuk</button>
    <button type="button" id="authSignup">Daftar Baru</button>
   </div>
+  <div class="auth-sep">atau</div>
+  <button type="button" id="authGoogle" class="google-btn">🔵 Masuk dengan Google</button>
  </form>
 </dialog>
 

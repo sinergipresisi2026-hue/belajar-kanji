@@ -169,6 +169,9 @@ function touchStreak(){
   s.count=s.lastDate===yest?s.count+1:1;
   s.lastDate=today;
   save('kanji-streak',s);
+  if(sb&&sbUser){
+    sb.from('profiles').update({streak_count:s.count,streak_last_date:s.lastDate}).eq('id',sbUser.id).then(()=>{},()=>{});
+  }
   return s;
 }
 function record(s){
@@ -205,7 +208,7 @@ async function push(i){
 }
 function isLocked(v){
   if(v==='admin')return !isAdmin();
-  if(v==='dashboard'||v==='panduan'||v==='ulasan')return false;
+  if(v==='dashboard'||v==='panduan'||v==='ulasan'||v==='peringkat')return false;
   return !sbUser || sbBlocked;
 }
 function updateAuthUI(){
@@ -239,15 +242,25 @@ function updateAuthUI(){
 async function syncFromSupabase(){
   if(!sb||!sbUser)return;
   try{
-    const {data:prof}=await sb.from('profiles').select('is_blocked').eq('id',sbUser.id).maybeSingle();
+    const {data:prof}=await sb.from('profiles').select('is_blocked,streak_count,streak_last_date').eq('id',sbUser.id).maybeSingle();
     sbBlocked=!!prof?.is_blocked;
+    const locSt=load('kanji-streak',{count:0,lastDate:''});
     if(!prof){
       await sb.from('profiles').upsert({
         id:sbUser.id,
         email:sbUser.email||'',
         display_name:(sbUser.email||'user').split('@')[0],
-        role:isAdmin()?'admin':'user'
+        role:isAdmin()?'admin':'user',
+        streak_count:locSt.count||0,
+        streak_last_date:locSt.lastDate||null
       },{onConflict:'id'});
+    }else{
+      const rDate=prof.streak_last_date||'',rCnt=Number(prof.streak_count)||0;
+      if(rDate>locSt.lastDate||(rDate===locSt.lastDate&&rCnt>locSt.count)){
+        save('kanji-streak',{count:rCnt,lastDate:rDate});
+      }else if(locSt.lastDate>rDate||(locSt.lastDate===rDate&&locSt.count>rCnt)){
+        await sb.from('profiles').update({streak_count:locSt.count,streak_last_date:locSt.lastDate}).eq('id',sbUser.id);
+      }
     }
     updateAuthUI();
     if(sbBlocked){if(isLocked(curView))showView('dashboard');return;}
@@ -345,7 +358,7 @@ function parseHash(){
     const id=raw.slice(8);
     return {view:'latihan',kanji:D.find(x=>idOf(x.k)===id)?.k||null};
   }
-  if(['dashboard','latihan','kartu','sesi','daftar','statistik','panduan','ulasan','admin'].includes(raw))return {view:raw,kanji:null};
+  if(['dashboard','latihan','kartu','sesi','daftar','statistik','panduan','ulasan','peringkat','admin'].includes(raw))return {view:raw,kanji:null};
   const k=D.find(x=>idOf(x.k)===raw)?.k;
   return {view:k?'latihan':'dashboard',kanji:k||null};
 }
@@ -527,6 +540,15 @@ $('authLogout').onclick=async()=>{
   await sb.auth.signOut();
   setAuthMsg('Anda sudah keluar.');
 };
+if($('authGoogle'))$('authGoogle').onclick=async()=>{
+  if(!sb){setAuthMsg('Konfigurasi Supabase belum diisi.',true);return;}
+  setAuthMsg('Mengalihkan ke Google…');
+  const {error}=await sb.auth.signInWithOAuth({
+    provider:'google',
+    options:{redirectTo:location.origin+location.pathname}
+  });
+  if(error)setAuthMsg(error.message,true);
+};
 
 const readyCbs=[],syncCbs=[];
 window.KanjiApp={
@@ -536,6 +558,15 @@ window.KanjiApp={
   getUser:()=>sbUser,
   isAdmin,
   openAuthModal,
+  speakJa(text){
+    if(!synth||!text)return;
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang='ja-JP';
+    if(voice)u.voice=voice;
+    u.rate=.85;
+    synth.cancel();
+    synth.speak(u);
+  },
   status:st,
   idOf,
   esc,

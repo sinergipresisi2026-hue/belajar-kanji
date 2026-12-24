@@ -284,6 +284,8 @@ h3{font-size:19px;font-weight:800}
 #authMsg.bad{color:var(--red)}
 .auth-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
 .auth-actions .main{flex:1 1 120px}
+.auth-sep{text-align:center;font-size:12px;color:var(--dim);margin:2px 0}
+.google-btn{width:100%;font-weight:700}
 .auth-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}
 .auth-close{min-height:36px;padding:0 12px;border-radius:8px}
 

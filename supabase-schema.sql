@@ -135,10 +135,39 @@ create policy "Feedback: owner or admin delete"
   on public.feedback for delete
   using (auth.uid() = user_id or public.is_admin());
 
--- 5. Berikan hak akses tabel ke role anon & authenticated
+-- 5. Tambah kolom streak harian di profiles (aman jika sudah ada)
+alter table public.profiles add column if not exists streak_count integer not null default 0;
+alter table public.profiles add column if not exists streak_last_date text;
+
+-- 6. Fungsi Leaderboard aman (hanya tampilkan nama, jumlah hafal, & streak, tanpa email)
+create or replace function public.get_leaderboard()
+returns table (
+  display_name text,
+  hafal_count bigint,
+  streak_count integer
+)
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select
+    coalesce(nullif(p.display_name, ''), 'Pelajar') as display_name,
+    count(kp.kanji_id) filter (where kp.s = 2) as hafal_count,
+    coalesce(p.streak_count, 0) as streak_count
+  from public.profiles p
+  left join public.kanji_progress kp on kp.user_id = p.id
+  where coalesce(p.is_blocked, false) = false
+  group by p.id, p.display_name, p.streak_count
+  order by hafal_count desc, streak_count desc
+  limit 15;
+$$;
+
+-- 7. Berikan hak akses tabel & fungsi ke role anon & authenticated
 grant usage on schema public to anon, authenticated;
 grant select, insert, update on public.profiles to authenticated;
 grant select, insert, update, delete on public.kanji_progress to authenticated;
 grant select on public.feedback to anon, authenticated;
 grant insert, delete on public.feedback to authenticated;
 grant usage, select on all sequences in schema public to authenticated;
+grant execute on function public.get_leaderboard() to anon, authenticated;

@@ -203,13 +203,47 @@ if ($('#adminUsersBody')) {
 
 if ($('#adminRefresh')) $('#adminRefresh').onclick = loadAdmin;
 
+/* ---------- Papan Peringkat (Leaderboard) ---------- */
+async function loadLeaderboard() {
+  const sb = App.getSupabase();
+  const bodyEl = $('#lbBody');
+  if (!bodyEl) return;
+  if (!sb) {
+    bodyEl.innerHTML = '<tr><td colspan="4">Supabase belum dikonfigurasi.</td></tr>';
+    return;
+  }
+  bodyEl.innerHTML = '<tr><td colspan="4">Memuat peringkat…</td></tr>';
+  const { data, error } = await sb.rpc('get_leaderboard');
+  if (error) {
+    bodyEl.innerHTML = `<tr><td colspan="4">Peringkat belum tersedia (pastikan SQL terbaru sudah dijalankan).</td></tr>`;
+    return;
+  }
+  if (!data || !data.length) {
+    bodyEl.innerHTML = '<tr><td colspan="4">Belum ada data peringkat.</td></tr>';
+    return;
+  }
+  const medals = ['🥇', '🥈', '🥉'];
+  bodyEl.innerHTML = data.map((r, idx) => `
+    <tr>
+      <td><strong>${medals[idx] || idx + 1}</strong></td>
+      <td><strong>${App.esc(r.display_name)}</strong></td>
+      <td>${r.hafal_count} kanji</td>
+      <td>🔥 ${r.streak_count} hari</td>
+    </tr>
+  `).join('');
+}
+
+if ($('#lbRefresh')) $('#lbRefresh').onclick = loadLeaderboard;
+
 renderStars();
 App.onView((v) => {
   if (v === 'ulasan') loadFeedback();
+  if (v === 'peringkat') loadLeaderboard();
   if (v === 'admin') loadAdmin();
 });
 App.onSync(() => {
   if (location.hash === '#ulasan') loadFeedback();
+  if (location.hash === '#peringkat') loadLeaderboard();
   if (location.hash === '#admin') loadAdmin();
 });
 }

@@ -163,6 +163,7 @@ function renderKartu() {
     mkBtn('#kCtl', back ? 'Lihat depan' : 'Balik kartu', () => { back = !back; renderKartu(); }, true, col);
     mkBtn('#kCtl', 'Berikutnya ›', () => go(1));
     if (back) mkBtn('#kCtl', 'Ulangi goresan', renderKartu);
+    if (back && w0[1]) mkBtn('#kCtl', '🔊 Dengarkan', () => App.speakJa(w0[1]));
 
     const isKnown = App.status(c.k) === 2;
     mkBtn('#kCtl', isKnown ? '✓ Sudah hafal' : 'Tandai hafal', () => {
@@ -204,6 +205,7 @@ function renderKartu() {
       }
     });
     if (quiz.pick) {
+      if (w0[1]) mkBtn('#kCtl', '🔊 Dengarkan', () => App.speakJa(w0[1]));
       mkBtn('#kCtl', idx + 1 < deck.length ? 'Soal berikutnya' : 'Lihat nilai', () => { idx++; quiz = null; renderKartu(); }, true, col);
     }
     mkBtn('#kCtl', 'Mulai ulang', () => buildDeck(true));
