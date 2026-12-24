@@ -63,9 +63,17 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
     <span>Statistik</span>
    </button>
-   <button type="button" class="nav-item" data-view="panduan">
+   <button type="button" class="nav-item" data-view="panduan" title="Panduan">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 4.8.8c0 1.7-2.3 2.2-2.3 3.7M12 17h.01"/></svg>
     <span>Panduan</span>
+   </button>
+   <button type="button" class="nav-item" data-view="ulasan" title="Rating &amp; Saran">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.8l-5.8 3.1 1.1-6.5L2.6 9.8l6.5-.9Z"/></svg>
+    <span>Rating &amp; Saran</span>
+   </button>
+   <button type="button" class="nav-item" data-view="admin" id="adminNavBtn" title="Kelola Pengguna" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l7 4v6c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6Z"/></svg>
+    <span>Admin</span>
    </button>
   </nav>
 
@@ -80,8 +88,12 @@
   </div>
  </aside>
 
+ <div id="sideBackdrop" class="side-backdrop" hidden></div>
  <header class="mobile-bar">
   <div class="brand">
+   <button type="button" id="mobMenuBtn" class="side-toggle" aria-label="Buka menu samping">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+   </button>
    <img src="./icon.svg" alt="Logo KanjiKu" class="brand-logo">
    <span class="brand-name">KanjiKu</span>
   </div>
@@ -157,11 +169,21 @@
       <h2>Kartu &amp; Kuis Kanji</h2>
       <p class="ket" id="kSum"></p>
      </div>
+     <div class="k-row" id="kModes" style="margin:0"></div>
+    </div>
+    <div class="k-filters">
+     <label>Tingkat
+      <select id="kLevelSel">
+       <option value="Semua">Semua Level</option>
+       <option value="N5">JLPT N5</option>
+       <option value="N4">JLPT N4</option>
+      </select>
+     </label>
+     <label>Tema
+      <select id="kGroupSel"></select>
+     </label>
      <label class="opt srs-opt"><input type="checkbox" id="kSrs">Prioritaskan belum hafal</label>
     </div>
-    <div class="k-row" id="kModes"></div>
-    <div class="k-row" id="kLevels"></div>
-    <div class="k-row" id="kGroups"></div>
     <div id="kCard"></div>
     <div class="k-row" id="kCtl"></div>
    </div>
@@ -279,34 +301,58 @@
     </footer>
    </div>
   </section>
- </main>
 
- <nav class="bottom-nav" id="bottomNav" aria-label="Menu bawah">
-  <button type="button" class="bnav-item" data-view="dashboard" aria-current="page">
-   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1Z"/></svg>
-   <span>Beranda</span>
-  </button>
-  <button type="button" class="bnav-item" data-view="latihan">
-   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-   <span>Latihan</span>
-  </button>
-  <button type="button" class="bnav-item" data-view="kartu">
-   <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="14" height="16" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v14"/></svg>
-   <span>Kartu</span>
-  </button>
-  <button type="button" class="bnav-item" data-view="daftar">
-   <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-   <span>Daftar</span>
-  </button>
-  <button type="button" class="bnav-item" data-view="statistik">
-   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
-   <span>Statistik</span>
-  </button>
-  <button type="button" class="bnav-item" data-view="panduan">
-   <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 4.8.8c0 1.7-2.3 2.2-2.3 3.7M12 17h.01"/></svg>
-   <span>Panduan</span>
-  </button>
- </nav>
+  <!-- VIEW 7: RATING & SARAN -->
+  <section class="view" data-view="ulasan" id="ulasanView" hidden>
+   <div class="in guide-wrap">
+    <div class="view-head">
+     <div>
+      <h2>Rating &amp; Saran Pengguna</h2>
+      <p class="ket" id="fbSummary">Memuat ulasan pengguna…</p>
+     </div>
+    </div>
+    <form id="fbForm" class="scard fb-form" onsubmit="return false">
+     <h3>Beri Rating &amp; Masukan</h3>
+     <div class="fb-stars" id="fbStars" role="group" aria-label="Pilih rating bintang"></div>
+     <textarea id="fbText" rows="3" maxlength="500" placeholder="Tulis saran, masukan, atau pengalaman belajar Anda di sini…"></textarea>
+     <div class="bar" style="align-items:center;justify-content:space-between">
+      <span id="fbMsg" class="ket"></span>
+      <button type="submit" id="fbSubmit" class="main">Kirim Ulasan</button>
+     </div>
+    </form>
+    <div id="fbList" class="fb-list"></div>
+   </div>
+  </section>
+
+  <!-- VIEW 8: ADMIN DASHBOARD -->
+  <section class="view" data-view="admin" id="adminView" hidden>
+   <div class="in">
+    <div class="view-head">
+     <div>
+      <h2>Panel Admin</h2>
+      <p class="ket">Kelola pengguna, pantau progres belajar, dan moderasi ulasan.</p>
+     </div>
+     <button type="button" id="adminRefresh">🔄 Muat Ulang</button>
+    </div>
+    <div class="stat-cards" id="adminSummary"></div>
+    <div class="scard" style="overflow-x:auto">
+     <h3 style="margin-bottom:12px">Daftar Pengguna &amp; Progres</h3>
+     <table class="adm-table">
+      <thead>
+       <tr>
+        <th>Pengguna</th>
+        <th>Status</th>
+        <th>Hafal</th>
+        <th>Latihan</th>
+        <th>Aksi</th>
+       </tr>
+      </thead>
+      <tbody id="adminUsersBody"></tbody>
+     </table>
+    </div>
+   </div>
+  </section>
+ </main>
 </div>
 
 <dialog id="authModal" aria-labelledby="authTitle">
@@ -334,5 +380,6 @@
 <script src="./supabase-config.js"></script>
 <script src="./app.js"></script>
 <script src="./kartu.js"></script>
+<script src="./community.js"></script>
 </body>
 </html>

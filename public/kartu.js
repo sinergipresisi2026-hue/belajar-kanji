@@ -103,7 +103,7 @@ function buildDeck(shuf) {
 function renderKartu() {
   const D = App.getData();
   if (!D.length) return;
-  ['#kModes', '#kLevels', '#kGroups', '#kCtl'].forEach((s) => {
+  ['#kModes', '#kCtl'].forEach((s) => {
     const el = $(s);
     if (el) el.innerHTML = '';
   });
@@ -115,14 +115,15 @@ function renderKartu() {
     mkBtn('#kModes', label, () => { kMode = m; buildDeck(false); }, kMode === m);
   });
 
-  ['Semua', 'N5', 'N4'].forEach((lv) => {
-    mkBtn('#kLevels', lv === 'Semua' ? 'Semua Level' : lv, () => { kLevel = lv; kGroup = 'Semua'; buildDeck(false); }, kLevel === lv);
-  });
-
-  const groups = ['Semua', ...new Set(D.filter((c) => kLevel === 'Semua' || c.level === kLevel).map((c) => c.group))];
-  groups.forEach((g, gIdx) => {
-    mkBtn('#kGroups', g, () => { kGroup = g; buildDeck(false); }, kGroup === g, colFor(g, gIdx));
-  });
+  const lvSel = $('#kLevelSel');
+  if (lvSel) lvSel.value = kLevel;
+  const grpSel = $('#kGroupSel');
+  if (grpSel) {
+    const groups = ['Semua', ...new Set(D.filter((c) => kLevel === 'Semua' || c.level === kLevel).map((c) => c.group))];
+    if (!groups.includes(kGroup)) kGroup = 'Semua';
+    grpSel.innerHTML = groups.map((g) => `<option value="${App.esc(g)}">${g === 'Semua' ? 'Semua Tema' : App.esc(g)}</option>`).join('');
+    grpSel.value = kGroup;
+  }
 
   const mastered = D.filter((c) => App.status(c.k) === 2).length;
   $('#kSum').textContent = `${deck.length} kanji di dek ini · ${mastered}/${D.length} sudah hafal`;
@@ -210,6 +211,8 @@ function renderKartu() {
 }
 
 if ($('#kSrs')) $('#kSrs').onchange = () => buildDeck(false);
+if ($('#kLevelSel')) $('#kLevelSel').onchange = (e) => { kLevel = e.target.value; kGroup = 'Semua'; buildDeck(false); };
+if ($('#kGroupSel')) $('#kGroupSel').onchange = (e) => { kGroup = e.target.value; buildDeck(false); };
 
 /* ---------- Statistik View ---------- */
 function renderStats() {

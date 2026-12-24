@@ -180,7 +180,9 @@ function record(s){
   window.KanjiApp?.emitSync?.();
 }
 const queue={};
-let sb=null,sbUser=null;
+const ADMIN_EMAIL='sinergipresisi.2026@gmail.com';
+let sb=null,sbUser=null,sbBlocked=false;
+const isAdmin=()=>sbUser?.email===ADMIN_EMAIL;
 async function push(i){
   if(!sb||!sbUser)return;
   if(queue[i]){queue[i]=2;return}
@@ -201,7 +203,9 @@ async function push(i){
   const again=queue[i]===2;delete queue[i];if(again)push(i);
 }
 function isLocked(v){
-  return !sbUser && v!=='dashboard' && v!=='panduan';
+  if(v==='admin')return !isAdmin();
+  if(v==='dashboard'||v==='panduan'||v==='ulasan')return false;
+  return !sbUser || sbBlocked;
 }
 function updateAuthUI(){
   const label=sbUser?('👤 '+(sbUser.email?sbUser.email.split('@')[0]:'Akun')):'👤 Masuk';
@@ -212,15 +216,17 @@ function updateAuthUI(){
     b.textContent=id==='authBtnMob'?(sbUser?'👤✓':'👤'):label;
     b.title=title;
   });
-  document.querySelectorAll('#sideNav button,#bottomNav button').forEach(b=>{
+  document.querySelectorAll('#sideNav button').forEach(b=>{
     b.classList.toggle('locked',isLocked(b.dataset.view));
   });
+  const admBtn=$('adminNavBtn');
+  if(admBtn)admBtn.hidden=!isAdmin();
   const badge=$('dashAuthBadge'),startBtn=$('startLearnBtn'),dashAuth=$('dashAuthBtn');
   if(badge){
-    badge.textContent=sbUser?('✓ Masuk sebagai '+(sbUser.email||'Pengguna')):'🔒 Belum masuk';
-    badge.classList.toggle('ok',!!sbUser);
+    badge.textContent=sbBlocked?'🚫 Akun dinonaktifkan oleh admin':(sbUser?('✓ Masuk sebagai '+(sbUser.email||'Pengguna')):'🔒 Belum masuk');
+    badge.classList.toggle('ok',!!sbUser&&!sbBlocked);
   }
-  if(startBtn)startBtn.textContent=sbUser?'✏️ Mulai Belajar':'🔒 Masuk untuk Mulai Belajar';
+  if(startBtn)startBtn.textContent=sbBlocked?'🚫 Akun Dinonaktifkan':(sbUser?'✏️ Mulai Belajar':'🔒 Masuk untuk Mulai Belajar');
   if(dashAuth)dashAuth.hidden=!!sbUser;
   const out=$('authOutBox'),frm=$('authForm');
   if(out&&frm){
@@ -232,6 +238,18 @@ function updateAuthUI(){
 async function syncFromSupabase(){
   if(!sb||!sbUser)return;
   try{
+    const {data:prof}=await sb.from('profiles').select('is_blocked').eq('id',sbUser.id).maybeSingle();
+    sbBlocked=!!prof?.is_blocked;
+    if(!prof){
+      await sb.from('profiles').upsert({
+        id:sbUser.id,
+        email:sbUser.email||'',
+        display_name:(sbUser.email||'user').split('@')[0],
+        role:isAdmin()?'admin':'user'
+      },{onConflict:'id'});
+    }
+    updateAuthUI();
+    if(sbBlocked){if(isLocked(curView))showView('dashboard');return;}
     const {data,error}=await sb.from('kanji_progress').select('kanji_id,s,n,t').eq('user_id',sbUser.id);
     if(error||!Array.isArray(data))return;
     const seen={};let ch=false;
@@ -326,7 +344,7 @@ function parseHash(){
     const id=raw.slice(8);
     return {view:'latihan',kanji:D.find(x=>idOf(x.k)===id)?.k||null};
   }
-  if(['dashboard','latihan','kartu','sesi','daftar','statistik','panduan'].includes(raw))return {view:raw,kanji:null};
+  if(['dashboard','latihan','kartu','sesi','daftar','statistik','panduan','ulasan','admin'].includes(raw))return {view:raw,kanji:null};
   const k=D.find(x=>idOf(x.k)===raw)?.k;
   return {view:k?'latihan':'dashboard',kanji:k||null};
 }
@@ -411,10 +429,22 @@ function showView(v,fromHash=false){
   window.scrollTo({top:0,behavior:'auto'});
   viewCbs.forEach(fn=>fn(v));
 }
-document.querySelectorAll('#sideNav button,#bottomNav button').forEach(b=>{
-  b.onclick=()=>showView(b.dataset.view);
+const shell=document.querySelector('.app-shell'),sideToggle=$('sideToggle'),mobMenuBtn=$('mobMenuBtn'),sideBackdrop=$('sideBackdrop');
+function closeMobDrawer(){
+  if(shell)shell.classList.remove('mob-open');
+  if(sideBackdrop)sideBackdrop.hidden=true;
+}
+document.querySelectorAll('#sideNav button').forEach(b=>{
+  b.onclick=()=>{closeMobDrawer();showView(b.dataset.view)};
 });
-const shell=document.querySelector('.app-shell'),sideToggle=$('sideToggle');
+if(mobMenuBtn&&shell){
+  mobMenuBtn.onclick=()=>{
+    const open=!shell.classList.contains('mob-open');
+    shell.classList.toggle('mob-open',open);
+    if(sideBackdrop)sideBackdrop.hidden=!open;
+  };
+}
+if(sideBackdrop)sideBackdrop.onclick=closeMobDrawer;
 if(shell&&sideToggle){
   const setCol=c=>{
     shell.classList.toggle('collapsed',c);
@@ -422,6 +452,7 @@ if(shell&&sideToggle){
   };
   setCol(load('kanji-sidebar',false));
   sideToggle.onclick=()=>{
+    if(matchMedia('(max-width:860px)').matches){closeMobDrawer();return;}
     const next=!shell.classList.contains('collapsed');
     save('kanji-sidebar',next);
     setCol(next);
@@ -500,6 +531,10 @@ const readyCbs=[],syncCbs=[];
 window.KanjiApp={
   getData:()=>D,
   getProg:()=>prog,
+  getSupabase:()=>sb,
+  getUser:()=>sbUser,
+  isAdmin,
+  openAuthModal,
   status:st,
   idOf,
   esc,
