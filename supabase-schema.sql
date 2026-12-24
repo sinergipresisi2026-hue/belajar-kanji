@@ -135,14 +135,19 @@ create policy "Feedback: owner or admin delete"
   on public.feedback for delete
   using (auth.uid() = user_id or public.is_admin());
 
--- 5. Tambah kolom streak harian di profiles (aman jika sudah ada)
+-- 5. Tambah kolom streak harian & profil di profiles (aman jika sudah ada)
 alter table public.profiles add column if not exists streak_count integer not null default 0;
 alter table public.profiles add column if not exists streak_last_date text;
+alter table public.profiles add column if not exists avatar text not null default '🦊';
+alter table public.profiles add column if not exists target_level text not null default 'N5 & N4';
 
--- 6. Fungsi Leaderboard aman (hanya tampilkan nama, jumlah hafal, & streak, tanpa email)
+-- 6. Fungsi Leaderboard aman (hanya tampilkan nama, avatar, target, jumlah hafal, & streak, tanpa email)
+drop function if exists public.get_leaderboard();
 create or replace function public.get_leaderboard()
 returns table (
   display_name text,
+  avatar text,
+  target_level text,
   hafal_count bigint,
   streak_count integer
 )
@@ -153,12 +158,14 @@ set search_path = public
 as $$
   select
     coalesce(nullif(p.display_name, ''), 'Pelajar') as display_name,
+    coalesce(nullif(p.avatar, ''), '🦊') as avatar,
+    coalesce(nullif(p.target_level, ''), 'N5 & N4') as target_level,
     count(kp.kanji_id) filter (where kp.s = 2) as hafal_count,
     coalesce(p.streak_count, 0) as streak_count
   from public.profiles p
   left join public.kanji_progress kp on kp.user_id = p.id
   where coalesce(p.is_blocked, false) = false
-  group by p.id, p.display_name, p.streak_count
+  group by p.id, p.display_name, p.avatar, p.target_level, p.streak_count
   order by hafal_count desc, streak_count desc
   limit 15;
 $$;

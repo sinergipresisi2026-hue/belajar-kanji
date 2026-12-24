@@ -184,7 +184,8 @@ function record(s){
 }
 const queue={};
 const ADMIN_EMAIL='sinergipresisi.2026@gmail.com';
-let sb=null,sbUser=null,sbBlocked=false;
+const AVATARS=['🦊','🐱','🐼','🥷','🌸','🍙','🗻','🐉','🦉','🐸','🐙','⭐'];
+let sb=null,sbUser=null,sbBlocked=false,sbProfile={display_name:'',avatar:'🦊',target_level:'N5 & N4'};
 const isAdmin=()=>sbUser?.email===ADMIN_EMAIL;
 async function push(i){
   if(!sb||!sbUser)return;
@@ -211,13 +212,21 @@ function isLocked(v){
   if(v==='dashboard'||v==='panduan'||v==='ulasan'||v==='peringkat')return false;
   return !sbUser || sbBlocked;
 }
+function renderAvatarGrid(curAv){
+  const grid=$('profAvatarGrid'),prev=$('profAvatarPreview');
+  if(prev)prev.textContent=curAv;
+  if(!grid)return;
+  grid.innerHTML=AVATARS.map(a=>`<button type="button" class="avatar-opt" data-av="${a}" aria-pressed="${a===curAv}">${a}</button>`).join('');
+}
 function updateAuthUI(){
-  const label=sbUser?('👤 '+(sbUser.email?sbUser.email.split('@')[0]:'Akun')):'👤 Masuk';
-  const title=sbUser?('Login sebagai '+(sbUser.email||sbUser.id)):'Masuk atau daftar untuk simpan progres';
+  const av=sbProfile.avatar||'🦊';
+  const name=sbProfile.display_name||(sbUser?.email?sbUser.email.split('@')[0]:'Akun');
+  const label=sbUser?(av+' '+name):'👤 Masuk';
+  const title=sbUser?('Profil: '+name+' ('+(sbUser.email||sbUser.id)+')'):'Masuk atau daftar untuk simpan progres';
   ['authBtn','authBtnMob'].forEach(id=>{
     const b=$(id);
     if(!b)return;
-    b.textContent=id==='authBtnMob'?(sbUser?'👤✓':'👤'):label;
+    b.textContent=id==='authBtnMob'?(sbUser?av:'👤'):label;
     b.title=title;
   });
   document.querySelectorAll('#sideNav button').forEach(b=>{
@@ -227,7 +236,7 @@ function updateAuthUI(){
   if(admBtn)admBtn.hidden=!isAdmin();
   const badge=$('dashAuthBadge'),startBtn=$('startLearnBtn'),dashAuth=$('dashAuthBtn');
   if(badge){
-    badge.textContent=sbBlocked?'🚫 Akun dinonaktifkan oleh admin':(sbUser?('✓ Masuk sebagai '+(sbUser.email||'Pengguna')):'🔒 Belum masuk');
+    badge.textContent=sbBlocked?'🚫 Akun dinonaktifkan oleh admin':(sbUser?(`✓ ${av} ${name} · Target ${sbProfile.target_level||'N5 & N4'}`):'🔒 Belum masuk');
     badge.classList.toggle('ok',!!sbUser&&!sbBlocked);
   }
   if(startBtn)startBtn.textContent=sbBlocked?'🚫 Akun Dinonaktifkan':(sbUser?'✏️ Mulai Belajar':'🔒 Masuk untuk Mulai Belajar');
@@ -236,20 +245,33 @@ function updateAuthUI(){
   if(out&&frm){
     out.hidden=!sbUser;
     frm.hidden=!!sbUser;
-    if(sbUser&&$('authUserEmail'))$('authUserEmail').textContent=sbUser.email||sbUser.id;
+    if(sbUser){
+      if($('authUserEmail'))$('authUserEmail').textContent=sbUser.email||sbUser.id;
+      if($('profName'))$('profName').value=name;
+      if($('profTarget'))$('profTarget').value=sbProfile.target_level||'N5 & N4';
+      renderAvatarGrid(av);
+    }
   }
 }
 async function syncFromSupabase(){
   if(!sb||!sbUser)return;
   try{
-    const {data:prof}=await sb.from('profiles').select('is_blocked,streak_count,streak_last_date').eq('id',sbUser.id).maybeSingle();
+    const {data:prof}=await sb.from('profiles').select('display_name,avatar,target_level,is_blocked,streak_count,streak_last_date').eq('id',sbUser.id).maybeSingle();
     sbBlocked=!!prof?.is_blocked;
+    const defName=(sbUser.email||'user').split('@')[0];
+    sbProfile={
+      display_name:prof?.display_name||defName,
+      avatar:prof?.avatar||'🦊',
+      target_level:prof?.target_level||'N5 & N4'
+    };
     const locSt=load('kanji-streak',{count:0,lastDate:''});
     if(!prof){
       await sb.from('profiles').upsert({
         id:sbUser.id,
         email:sbUser.email||'',
-        display_name:(sbUser.email||'user').split('@')[0],
+        display_name:sbProfile.display_name,
+        avatar:sbProfile.avatar,
+        target_level:sbProfile.target_level,
         role:isAdmin()?'admin':'user',
         streak_count:locSt.count||0,
         streak_last_date:locSt.lastDate||null
@@ -549,6 +571,35 @@ if($('authGoogle'))$('authGoogle').onclick=async()=>{
   });
   if(error)setAuthMsg(error.message,true);
 };
+if($('profAvatarGrid'))$('profAvatarGrid').onclick=e=>{
+  const b=e.target.closest('[data-av]');
+  if(!b)return;
+  sbProfile.avatar=b.dataset.av;
+  renderAvatarGrid(sbProfile.avatar);
+};
+if($('profRandAvatar'))$('profRandAvatar').onclick=()=>{
+  sbProfile.avatar=AVATARS[(Math.random()*AVATARS.length)|0];
+  renderAvatarGrid(sbProfile.avatar);
+};
+if($('profileForm'))$('profileForm').onsubmit=async()=>{
+  if(!sb||!sbUser)return;
+  const name=$('profName').value.trim();
+  const target=$('profTarget').value;
+  const msg=$('profMsg');
+  if(!name){msg.textContent='Username tidak boleh kosong.';return;}
+  msg.textContent='Menyimpan…';
+  const {error}=await sb.from('profiles').update({
+    display_name:name,
+    avatar:sbProfile.avatar||'🦊',
+    target_level:target
+  }).eq('id',sbUser.id);
+  if(error){msg.textContent='Gagal menyimpan: '+error.message;return;}
+  sbProfile.display_name=name;
+  sbProfile.target_level=target;
+  updateAuthUI();
+  window.KanjiApp?.emitSync?.();
+  msg.textContent='Profil berhasil disimpan!';
+};
 
 const readyCbs=[],syncCbs=[];
 window.KanjiApp={
@@ -556,6 +607,7 @@ window.KanjiApp={
   getProg:()=>prog,
   getSupabase:()=>sb,
   getUser:()=>sbUser,
+  getProfile:()=>sbProfile,
   isAdmin,
   openAuthModal,
   speakJa(text){

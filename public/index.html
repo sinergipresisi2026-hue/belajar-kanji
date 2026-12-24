@@ -392,8 +392,30 @@
  </div>
  <p class="auth-sub">Masuk untuk menyimpan dan menyinkronkan progres hafalan kanji Anda ke cloud.</p>
  <div id="authOutBox" hidden>
-  <p style="margin-bottom:12px">Masuk sebagai <strong id="authUserEmail"></strong>.</p>
-  <button type="button" id="authLogout" class="main" style="width:100%">Keluar</button>
+  <p class="ket" style="margin-bottom:12px">Masuk sebagai <strong id="authUserEmail"></strong></p>
+  <form id="profileForm" class="prof-form" onsubmit="return false">
+   <div class="prof-av-row">
+    <div id="profAvatarPreview" class="avatar-preview">🦊</div>
+    <div style="flex:1">
+     <div style="font-size:13px;font-weight:700;margin-bottom:4px">Pilih Avatar</div>
+     <button type="button" id="profRandAvatar" style="min-height:34px;padding:0 12px;font-size:13px">🎲 Acak Avatar</button>
+    </div>
+   </div>
+   <div id="profAvatarGrid" class="avatar-grid" role="group" aria-label="Pilih avatar"></div>
+   <label>Username / Nama Tampilan<input type="text" id="profName" maxlength="24" placeholder="Nama Anda"></label>
+   <label>Target Belajar
+    <select id="profTarget">
+     <option value="N5">JLPT N5</option>
+     <option value="N4">JLPT N4</option>
+     <option value="N5 & N4">JLPT N5 &amp; N4</option>
+    </select>
+   </label>
+   <p id="profMsg" class="ket" aria-live="polite"></p>
+   <div class="auth-actions">
+    <button type="submit" id="saveProfileBtn" class="main">Simpan Profil</button>
+    <button type="button" id="authLogout">Keluar</button>
+   </div>
+  </form>
  </div>
  <form id="authForm" onsubmit="return false">
   <label>Email<input type="email" id="authEmail" autocomplete="email" placeholder="nama@email.com"></label>

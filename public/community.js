@@ -101,7 +101,8 @@ if ($('#fbForm')) {
       return;
     }
     msgEl.textContent = 'Mengirim…';
-    const userName = user.email ? user.email.split('@')[0] : 'Pengguna';
+    const prof = App.getProfile?.();
+    const userName = `${prof?.avatar || '🦊'} ${prof?.display_name || (user.email ? user.email.split('@')[0] : 'Pengguna')}`;
     const { error } = await sb.from('feedback').insert({
       user_id: user.id,
       user_name: userName,
@@ -226,7 +227,7 @@ async function loadLeaderboard() {
   bodyEl.innerHTML = data.map((r, idx) => `
     <tr>
       <td><strong>${medals[idx] || idx + 1}</strong></td>
-      <td><strong>${App.esc(r.display_name)}</strong></td>
+      <td><div class="lb-user"><span class="lb-av">${App.esc(r.avatar || '🦊')}</span><div><strong>${App.esc(r.display_name)}</strong><br><span class="lb-tag">${App.esc(r.target_level || 'N5 & N4')}</span></div></div></td>
       <td>${r.hafal_count} kanji</td>
       <td>🔥 ${r.streak_count} hari</td>
     </tr>
